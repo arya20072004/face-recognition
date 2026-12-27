@@ -36,17 +36,25 @@ These figures are for my old model. I haven't measured how accurate the ArcFace 
 
 ## Run it
 
-Setup tested with Python 3.12 on Windows.
+Tested with Python 3.12 on Windows. You need about 1.2 GB of free space for the face models, plus room for TensorFlow.
 
-```bash
+### 1. Install it
+
+On Windows, in PowerShell:
+
+```powershell
 git clone https://github.com/arya20072004/face-recognition.git
 cd face-recognition
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Next, add the people it should know. Create a folder called `lfw-subset-large` with one subfolder per person:
+On macOS or Linux, use `source .venv/bin/activate` for the fourth line. I haven't tested the app there.
+
+### 2. Add the people it should know
+
+Create a folder called `lfw-subset-large` with one subfolder per person. The app shows the subfolder's name when it finds a match.
 
 ```text
 lfw-subset-large/
@@ -59,11 +67,33 @@ lfw-subset-large/
 
 Use your own photos, with permission from the people in them, or build the 91-person LFW set with the first cells of `AISAnew.ipynb`. The app won't start without this folder.
 
-```bash
+### 3. Start it
+
+On Windows, in the same PowerShell window:
+
+```powershell
+$env:TF_ENABLE_ONEDNN_OPTS = "0"
 streamlit run app.py
 ```
 
-The first analysis is slow, because DeepFace downloads its models and indexes the folder.
+The first line turns off a TensorFlow speed-up that made the app freeze on my PC. You need it again in each new window. On macOS or Linux, try `streamlit run app.py` on its own first.
+
+The app opens at `http://localhost:8501`. The first photo is slow, because DeepFace downloads about 1.2 GB of models to `.deepface` in your home folder and indexes the known faces. After that, it uses the saved copies.
+
+### 4. Check that it works
+
+1. Upload a photo of someone who isn't in the folder. The box should be red and say "Unknown".
+2. Add a different photo of that person to the folder, in a subfolder with their name.
+3. Reload the page and upload the first photo again. The box should be green and show their name.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Running scripts is disabled on this system" | Skip the `activate` line. Start the other commands with `.venv\Scripts\python -m`, as in `.venv\Scripts\python -m pip install -r requirements.txt` and `.venv\Scripts\python -m streamlit run app.py` |
+| It stays on "Analyzing image..." | The first time, wait for the downloads. If it happens again, stop the app with Ctrl+C, run the `$env:TF_ENABLE_ONEDNN_OPTS` line, and start it again |
+| "Error" instead of a name, with a message about `'charmap' codec` | Run `$env:PYTHONUTF8 = "1"` before starting the app. I saw this when the app's output was sent to a file |
+| "Database path not found" | Create the `lfw-subset-large` folder from step 2, next to `app.py` |
 
 ## Known limits
 
