@@ -114,3 +114,7 @@ The app opens at `http://localhost:8501`. The first photo is slow, because DeepF
 ## Built with
 
 Python, Streamlit, DeepFace (ArcFace), TensorFlow, OpenCV
+
+## License
+
+The code is under the [MIT License](LICENSE). `haarcascade_frontalface_default.xml` comes from OpenCV and keeps the licence written at the top of that file. The models DeepFace downloads have their own licences too.
